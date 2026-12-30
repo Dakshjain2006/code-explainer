@@ -8,7 +8,7 @@
 
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.21-000000?style=for-the-badge&logo=express&logoColor=white)
-![Claude AI](https://img.shields.io/badge/Claude_AI-Powered-D97706?style=for-the-badge&logo=anthropic&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-gpt--oss--120b-F55036?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
 </div>
@@ -54,7 +54,7 @@ code-explainer/
 
 ## 🚀 Getting Started
 
-You need [Node.js](https://nodejs.org/) v20 or higher and an [Anthropic API key](https://console.anthropic.com/).
+You need [Node.js](https://nodejs.org/) v20 or higher and a free [Groq API key](https://console.groq.com/keys).
 
 ```bash
 git clone https://github.com/Dakshjain2006/code-explainer.git

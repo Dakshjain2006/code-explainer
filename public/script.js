@@ -299,18 +299,13 @@ async function explain() {
     const res = await fetch('/api/explain', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: prompts[mode](code.slice(0, 20000), lang) })
+      body: JSON.stringify({ prompt: prompts[mode](code.slice(0, 14000), lang) })
     });
 
     const data = await res.json();
     if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
 
-    // Extract text from Claude response
-    let raw = '';
-    for (const b of (data.content || [])) {
-      if (b.type === 'text') raw += b.text;
-    }
-    raw = raw.replace(/```json|```/gi, '').trim();
+    let raw = (data.text || '').replace(/```json|```/gi, '').trim();
 
     // Parse JSON
     const s = raw.indexOf('{');

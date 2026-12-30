@@ -1,7 +1,7 @@
 {
   "name": "codelens-code-explainer",
   "version": "1.0.0",
-  "description": "AI-powered code explainer with explain, debug, and optimize modes — powered by Claude API",
+  "description": "AI-powered code explainer with explain, debug, and optimize modes — powered by Groq",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -15,7 +15,7 @@
   "keywords": [
     "code-explainer",
     "ai",
-    "claude",
+    "groq",
     "debugger",
     "optimizer",
     "code-analysis"
