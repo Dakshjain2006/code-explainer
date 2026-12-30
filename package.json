@@ -1,28 +1,28 @@
 {
   "name": "codelens-code-explainer",
   "version": "1.0.0",
-  "description": "AI-powered code explainer with explain, debug, and optimize modes — powered by Claude API",
+  "description": "AI-powered code explainer with explain, debug, and optimize modes — powered by Groq",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "node --watch server.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.21.0"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.0"
+    "express": "^4.21.0",
+    "express-rate-limit": "^8.0.0"
   },
   "keywords": [
     "code-explainer",
     "ai",
-    "claude",
+    "groq",
     "debugger",
     "optimizer",
     "code-analysis"
   ],
   "author": "Daksh Jain",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
 }

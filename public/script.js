@@ -238,7 +238,7 @@ function renderDebug(d) {
       <div class="block-title"><span>🔧</span> Fixes</div>
       ${(d.fixes || []).map(s => `<div class="step"><div class="step-num" style="background:rgba(63,185,80,0.15);color:var(--accent-green)">✓</div><div class="step-text">${s}</div></div>`).join('')}
     </div>
-    ${d.corrected_snippet ? `<div class="result-block"><div class="block-title"><span>📝</span> Corrected Code</div><div class="block-body"><code>${escHtml(d.corrected_snippet)}</code></div></div>` : ''}
+    ${d.corrected_snippet ? `<div class="result-block"><div class="block-title"><span>📝</span> Corrected Code</div><div class="block-body"><code>${d.corrected_snippet}</code></div></div>` : ''}
     <div class="result-block">
       <div class="block-title"><span>💡</span> Best Practices</div>
       ${(d.suggestions || []).map(s => `<div class="step"><div class="step-num" style="background:rgba(188,140,255,0.15);color:#bc8cff">★</div><div class="step-text">${s}</div></div>`).join('')}
@@ -259,12 +259,23 @@ function renderOptimize(d) {
       <div class="block-title"><span>🚀</span> Optimizations</div>
       ${(d.optimizations || []).map(s => `<div class="step"><div class="step-num" style="background:rgba(88,166,255,0.15);color:var(--accent)">→</div><div class="step-text">${s}</div></div>`).join('')}
     </div>
-    ${d.optimized_snippet ? `<div class="result-block"><div class="block-title"><span>💻</span> Improved Code</div><div class="block-body"><code>${escHtml(d.optimized_snippet)}</code></div></div>` : ''}`;
+    ${d.optimized_snippet ? `<div class="result-block"><div class="block-title"><span>💻</span> Improved Code</div><div class="block-body"><code>${d.optimized_snippet}</code></div></div>` : ''}`;
 }
 
 // ═══════════════════════════════════════
 // Helpers
 // ═══════════════════════════════════════
+// Text from the AI is escaped before it goes into the page, so it can never
+// run as HTML. This covers every string in the parsed answer.
+function escapeAll(value) {
+  if (typeof value === 'string') return escHtml(value);
+  if (Array.isArray(value)) return value.map(escapeAll);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [escHtml(k), escapeAll(v)]));
+  }
+  return value;
+}
+
 function escHtml(s) {
   return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -280,6 +291,7 @@ async function explain() {
   }
 
   const lang = document.getElementById('lang').value;
+  const mode = currentMode; // the user may switch mode while waiting
   document.getElementById('explain-btn').disabled = true;
   startLoading();
 
@@ -287,39 +299,31 @@ async function explain() {
     const res = await fetch('/api/explain', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1500,
-        messages: [{ role: 'user', content: prompts[currentMode](code.slice(0, 3000), lang) }]
-      })
+      body: JSON.stringify({ prompt: prompts[mode](code.slice(0, 14000), lang) })
     });
 
     const data = await res.json();
     if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
 
-    // Extract text from Claude response
-    let raw = '';
-    for (const b of (data.content || [])) {
-      if (b.type === 'text') raw += b.text;
-    }
-    raw = raw.replace(/```json|```/gi, '').trim();
+    let raw = (data.text || '').replace(/```json|```/gi, '').trim();
 
     // Parse JSON
     const s = raw.indexOf('{');
     const e = raw.lastIndexOf('}');
     if (s < 0 || e < 0) throw new Error('Invalid JSON in response');
     const parsed = JSON.parse(raw.slice(s, e + 1));
+    const safe = escapeAll(parsed);
 
     // Render results
     stopLoading();
     const ra = document.getElementById('result-area');
     ra.innerHTML =
-      currentMode === 'explain'  ? renderExplain(parsed)  :
-      currentMode === 'debug'    ? renderDebug(parsed)    :
-                                   renderOptimize(parsed);
+      mode === 'explain'  ? renderExplain(safe)  :
+      mode === 'debug'    ? renderDebug(safe)    :
+                                   renderOptimize(safe);
     ra.style.display = 'block';
     document.getElementById('out-dot').className = 'out-dot active';
-    document.getElementById('out-status').textContent = `${parsed.language || lang} · ${currentMode} complete`;
+    document.getElementById('out-status').textContent = `${parsed.language || lang} · ${mode} complete`;
 
   } catch (err) {
     stopLoading();
